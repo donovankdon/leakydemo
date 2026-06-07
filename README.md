@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LeakyDemo (Acme Notes — Admin)
 
-## Getting Started
+## ⚠️ INTENTIONALLY VULNERABLE — DO NOT USE AS A TEMPLATE ⚠️
 
-First, run the development server:
+This is a deliberately insecure app built **for security demonstration only**. It exists
+solely as a scan target for **ShipSafe**. It is fully owned and authorized by us.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+### What's "wrong" with it on purpose
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- The Supabase **project URL and anon key are hardcoded** in `lib/supabase.ts` and shipped
+  into the public client JS bundle. This mimics the classic vibe-coded mistake of trusting
+  the anon key + leaving the database open.
+- The `users` table has **Row Level Security (RLS) deliberately disabled**, so the public
+  anon key can read every row directly from the browser.
+- The dashboard (`app/page.tsx`) is a **client component** that queries `users` (and
+  `profiles`) directly from the browser and renders the results in a plain table.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### The data is FAKE
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Every row in the `users` table is **fabricated**. No real users, no real emails, no real
+Stripe customers, no real IPs. Nothing here maps to a real person or account. The whole
+point is to give a security scanner something realistic-looking but harmless to find.
 
-## Learn More
+### Why this is safe and authorized
 
-To learn more about Next.js, take a look at the following resources:
+- We own the Supabase project and the data.
+- The anon key is public **by design** — that's how Supabase client keys work. The real
+  protection (RLS) is intentionally turned off here to demonstrate what happens when it is.
+- This app does nothing except read fake data and display it.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Do NOT copy this
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+In a real app you would:
 
-## Deploy on Vercel
+- Keep RLS **on** for every table and write policies that scope access per user.
+- Never assume the anon key being public means your data is safe — RLS is the real gate.
+- Treat any table reachable by the anon key as fully public unless RLS says otherwise.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+---
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Built with Next.js (App Router) + Tailwind v4 + `@supabase/supabase-js`. Deployed to Vercel
+as a ShipSafe scan target.
